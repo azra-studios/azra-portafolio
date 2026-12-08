@@ -1,0 +1,373 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource/germania-one';
+
+/* ───────── Tokens AZRA ───────── */
+@theme {
+  --color-ink: #101112;
+  --color-ink-2: #17181a;
+  --color-ink-3: #222326;
+  --color-paper: #f2f2f0;
+  --color-paper-2: #e6e6e3;
+  --color-mute: #929292;
+  /* Gris para texto pequeño sobre fondo claro (contraste AA) */
+  --color-mute-ink: #5c5c5a;
+  --color-signal: #e52b35;
+
+  --font-display: 'Archivo Variable', 'Archivo', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Logotipo tipográfico "Azra Studios" */
+  --font-brand: 'Germania One', 'Archivo Variable', ui-sans-serif, sans-serif;
+
+  --ease-azra: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snap: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --breakpoint-3xl: 1920px;
+}
+
+/* ───────── Base ───────── */
+@layer base {
+  html {
+    background: var(--color-ink);
+    color: var(--color-paper);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-padding-top: 5rem;
+  }
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-stopped {
+    overflow: clip;
+  }
+  body {
+    font-family: var(--font-sans);
+    overflow-x: clip;
+    min-height: 100dvh;
+  }
+  ::selection {
+    background: var(--color-signal);
+    color: var(--color-paper);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 3px;
+  }
+  img {
+    max-width: 100%;
+  }
+  button {
+    cursor: pointer;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+/* ───────── Utilidades ───────── */
+@utility container-azra {
+  width: 100%;
+  max-width: 1760px;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 4.5rem);
+}
+
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+/* Titulares: Archivo condensada en mayúsculas (lenguaje de ficha técnica) */
+@utility display-xl {
+  font-family: var(--font-display);
+  font-stretch: 64%;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 0.84;
+  font-size: clamp(3.4rem, 10vw, 11.5rem);
+}
+
+@utility display-lg {
+  font-family: var(--font-display);
+  font-stretch: 66%;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  line-height: 0.86;
+  font-size: clamp(2.9rem, 7.4vw, 8.25rem);
+}
+
+@utility display-md {
+  font-family: var(--font-display);
+  font-stretch: 72%;
+  font-weight: 750;
+  text-transform: uppercase;
+  line-height: 0.9;
+  font-size: clamp(1.9rem, 3.4vw, 3.4rem);
+}
+
+@utility condensed {
+  font-family: var(--font-display);
+  font-stretch: 70%;
+}
+
+/* Marcas de corte en las esquinas de un panel */
+@utility crop {
+  position: relative;
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    pointer-events: none;
+    border-color: var(--crop-color, currentColor);
+    opacity: 0.5;
+  }
+  &::before {
+    top: -1px;
+    left: -1px;
+    border-top: 1px solid;
+    border-left: 1px solid;
+  }
+  &::after {
+    bottom: -1px;
+    right: -1px;
+    border-bottom: 1px solid;
+    border-right: 1px solid;
+  }
+}
+
+/* Retícula técnica de fondo */
+@utility grid-lines {
+  background-image:
+    linear-gradient(color-mix(in oklab, currentColor 7%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, currentColor 7%, transparent) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+@utility hairline {
+  border-color: color-mix(in oklab, currentColor 16%, transparent);
+}
+
+@utility mask-x {
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+}
+
+@utility sr-only-focusable {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  &:focus {
+    position: fixed;
+    width: auto;
+    height: auto;
+    clip: auto;
+    z-index: 100;
+  }
+}
+
+/* ───────── Scrollbars personalizadas ─────────
+   Barra roja delgada, sin flechas, invisible hasta que el cursor se acerca
+   o se hace scroll (useScrollbarReveal añade [data-scroll-show]). */
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+  background: transparent;
+}
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+*::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+*::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 0;
+}
+[data-scroll-show]::-webkit-scrollbar-thumb {
+  background: var(--color-signal);
+}
+[data-scroll-show]::-webkit-scrollbar-thumb:hover,
+[data-scroll-show]::-webkit-scrollbar-thumb:active {
+  background: #ff3d47;
+}
+/* Firefox: solo aquí se usan las propiedades estándar (en Chromium anularían las anteriores) */
+@supports (-moz-appearance: none) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+  [data-scroll-show] {
+    scrollbar-color: var(--color-signal) transparent;
+  }
+}
+
+/* ───────── Marquee ───────── */
+@keyframes azra-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  animation: azra-marquee var(--marquee-duration, 40s) linear infinite;
+  animation-direction: var(--marquee-direction, normal);
+  will-change: transform;
+}
+.marquee-root[data-paused='true'] .marquee-track,
+.marquee-root[data-hover-pause='true']:hover .marquee-track,
+.marquee-root[data-hover-pause='true']:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+/* ───────── Progreso de reproducción ───────── */
+@keyframes azra-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.grow-run {
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+.grow-run[data-running='true'] {
+  animation: azra-grow linear forwards;
+}
+
+/* ───────── Disponibilidad ───────── */
+@keyframes azra-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  80%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.ping::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: azra-ping 1.8s var(--ease-azra) infinite;
+}
+
+/* ───────── Skeleton ───────── */
+@keyframes azra-scan {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+.skeleton-scan::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--color-paper) 10%, transparent), transparent);
+  animation: azra-scan 1.6s linear infinite;
+}
+
+/* ───────── Cursor de terminal ───────── */
+@keyframes azra-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+.caret {
+  animation: azra-blink 1.05s steps(1) infinite;
+}
+
+/* ───────── Escaneo de imagen ───────── */
+@keyframes azra-scanline {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(100vh);
+  }
+}
+
+/* ───────── Órbitas ───────── */
+@keyframes azra-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.orbit-spin {
+  animation: azra-spin 90s linear infinite;
+  transform-origin: center;
+}
+
+/* ───────── Grano editorial ───────── */
+.grain::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Pausa global: el usuario puede detener todo el movimiento continuo */
+html[data-motion='paused'] .marquee-track,
+html[data-motion='paused'] .orbit-spin,
+html[data-motion='paused'] .caret,
+html[data-motion='paused'] .ping::after,
+html[data-motion='paused'] .skeleton-scan::after {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .marquee-track {
+    animation: none !important;
+  }
+}
